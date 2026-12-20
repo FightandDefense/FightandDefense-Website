@@ -835,15 +835,15 @@
 <body>
 
 <!-- ============================================================
-     Aktions-Banner "Orange Days" – 25.11. bis 10.12.2026.
-     Mädchen und Frauen trainieren in dieser Zeit kostenfrei.
-     Blendet sich nach dem 10.12.2026 automatisch aus.
+     Hinweis-Banner "Winterpause" – 21.12.2026 bis 03.01.2027.
+     Kein Training, Neustart am Montag, 04.01.2027.
+     Blendet sich nach dem 03.01.2027 automatisch aus.
      ============================================================ -->
-<div id="fd-promo-banner" class="fd-banner" role="region" aria-label="Orange Days">
+<div id="fd-promo-banner" class="fd-banner" role="region" aria-label="Winterpause">
   <div class="fd-banner__inner">
-    <span class="fd-banner__badge">Orange Days</span>
+    <span class="fd-banner__badge">Winterpause</span>
     <p class="fd-banner__text">
-      Vom <strong>25.11. bis 10.12.2026</strong> trainieren Mädchen und Frauen in allen Kursen kostenfrei. Buch dir ein Probetraining und schreib unter „Mitteilungen“ einfach <strong>Orange</strong>.
+      Vom <strong>21.12.2026 bis 03.01.2027</strong> findet kein Training statt. Ab <strong>Montag, 04.01.2027</strong>, geht es wieder los. Ein Probetraining könnt ihr schon jetzt buchen.
     </p>
     <a href="#anmeldung" class="fd-banner__cta">Probetraining buchen</a>
     <button class="fd-banner__close" aria-label="Banner schließen" onclick="fdCloseBanner()">&times;</button>
@@ -855,7 +855,7 @@
     --fd-black: #0a0a0a;
     --fd-steel: #3a4a5a;
     --fd-cyan: #5BC8E8;
-    --fd-orange: #FF7A1A;
+    --fd-orange: #5BC8E8; /* Akzentfarbe (aktuell Cyan für die Winterpause) */
     --fd-blue: #2A6FA8;
 
     position: fixed;
@@ -954,8 +954,8 @@
 
 <script>
   (function () {
-    var FD_END_DATE = new Date('2026-12-10T23:59:59+01:00');
-    var FD_STORAGE_KEY = 'fd_orange_days_banner_closed';
+    var FD_END_DATE = new Date('2027-01-03T23:59:59+01:00');
+    var FD_STORAGE_KEY = 'fd_winterpause_2026_banner_closed';
 
     function fdAdjustLayout() {
       var banner = document.getElementById('fd-promo-banner');
