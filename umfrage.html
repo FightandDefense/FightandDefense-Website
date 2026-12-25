@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Umfrage | Fight & Defense</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--feld:#161b20;--linie:#3a4a5a;--text:#f2f6f8;--leise:#a9b7c3;--cyan:#5BC8E8;--rot:#ff9a8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+main{max-width:640px;margin:auto;padding:28px 18px 60px}
+.logo{height:72px;display:block;margin-bottom:22px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+.intro{white-space:pre-line;margin:0 0 18px}
+.anonym{background:#12303c;border-radius:10px;padding:14px 16px;font-size:15px;margin:0 0 34px}
+fieldset{border:0;padding:0;margin:0 0 38px}
+legend{padding:0;font-size:20px;font-weight:700;line-height:1.3;margin-bottom:12px}
+legend small{display:block;font-size:14px;font-weight:400;color:var(--leise);margin-top:3px}
+.opt{display:flex;gap:12px;align-items:center;min-height:52px;padding:10px 14px;margin-bottom:8px;background:var(--feld);border:1px solid var(--linie);border-radius:10px;cursor:pointer}
+.opt input{width:20px;height:20px;flex:none;accent-color:var(--cyan)}
+.opt:has(:checked){border-color:var(--cyan);background:#12303c}
+.opt:focus-within,.skala label:focus-within{outline:3px solid var(--cyan);outline-offset:2px}
+.skala{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.skala label{position:relative;display:grid;place-items:center;height:58px;font-size:20px;font-weight:700;background:var(--feld);border:1px solid var(--linie);border-radius:10px;cursor:pointer}
+.skala input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.skala label:has(:checked){background:var(--cyan);border-color:var(--cyan);color:#0a0a0a}
+.enden{display:flex;justify-content:space-between;gap:20px;font-size:14px;color:var(--leise);margin-top:6px}
+textarea{width:100%;min-height:120px;padding:12px 14px;font:inherit;color:inherit;background:var(--feld);border:1px solid var(--linie);border-radius:10px;resize:vertical}
+textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.tipp{font-size:14px;color:var(--leise);margin:6px 0 0}
+button{width:100%;min-height:56px;border:0;border-radius:10px;background:var(--cyan);color:#0a0a0a;font-family:inherit;font-size:18px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.fehler{color:var(--rot);font-weight:600;margin:0 0 14px}
+.fehler:empty{display:none}
+footer{margin-top:40px;font-size:14px}
+a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/images/uploads/pixelcut-export_-1-_9-transformed.png" alt="Fight & Defense" onerror="this.remove()">
+  <div id="inhalt" aria-live="polite"><p>Umfrage wird geladen …</p></div>
+  <footer><a href="/datenschutz.html">Datenschutz</a> · <a href="/impressum.html">Impressum</a></footer>
+</main>
+<script>
+{
+const API = "/api/umfrage";
+const inhalt = document.getElementById("inhalt");
+const id = new URLSearchParams(location.search).get("u") || "";
+const merker = "fd-umfrage-" + id;
+
+const el = (tag, eigenschaften = {}, ...kinder) => {
+  const e = Object.assign(document.createElement(tag), eigenschaften);
+  e.append(...kinder.filter(k => k != null));
+  return e;
+};
+const meldung = (titel, text) => inhalt.replaceChildren(el("h1", {}, titel), el("p", {}, text));
+const schonDabei = () => { try { return localStorage.getItem(merker); } catch { return null; } };
+const merken = () => { try { localStorage.setItem(merker, "1"); } catch {} };
+
+function feld(f) {
+  const hinweis = [f.typ === "mehrfach" && "Mehrere Antworten möglich", !f.pflicht && "Freiwillig"].filter(Boolean).join(" · ");
+  const box = el("fieldset", {}, el("legend", {}, f.text, hinweis ? el("small", {}, hinweis) : null));
+  if (f.typ === "auswahl" || f.typ === "mehrfach") {
+    f.optionen.forEach((o, i) => box.append(el("label", { className: "opt" },
+      el("input", { type: f.typ === "auswahl" ? "radio" : "checkbox", name: f.id, value: i }), el("span", {}, o))));
+  } else if (f.typ === "skala") {
+    const reihe = el("div", { className: "skala" });
+    for (let i = 1; i <= 5; i++) {
+      const input = el("input", { type: "radio", name: f.id, value: i });
+      input.setAttribute("aria-label", i + (i === 1 && f.links ? ", " + f.links : i === 5 && f.rechts ? ", " + f.rechts : ""));
+      reihe.append(el("label", {}, input, String(i)));
+    }
+    box.append(reihe);
+    if (f.links || f.rechts) box.append(el("div", { className: "enden" }, el("span", {}, f.links), el("span", {}, f.rechts)));
+  } else {
+    const t = el("textarea", { name: f.id, maxLength: 1000 });
+    t.setAttribute("aria-label", f.text);
+    box.append(t, el("p", { className: "tipp" }, "Schreib bitte keine Namen hinein, wenn du anonym bleiben möchtest."));
+  }
+  return box;
+}
+
+function zeige(u) {
+  document.title = u.titel + " | Fight & Defense";
+  const fehler = el("p", { className: "fehler" });
+  fehler.setAttribute("role", "alert");
+  const knopf = el("button", { type: "submit" }, "Anonym absenden");
+  const form = el("form", { noValidate: true }, ...u.fragen.map(feld), fehler, knopf);
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const antworten = {};
+    let offen = null;
+    u.fragen.forEach((f, i) => {
+      const gewaehlt = [...form.querySelectorAll(`[name="${f.id}"]:checked`)].map(x => Number(x.value));
+      if (f.typ === "text") { const t = form.elements[f.id].value.trim(); if (t) antworten[f.id] = t; }
+      else if (gewaehlt.length) antworten[f.id] = f.typ === "mehrfach" ? gewaehlt : gewaehlt[0];
+      if (f.pflicht && antworten[f.id] === undefined && !offen) offen = { f, box: form.children[i] };
+    });
+    if (offen) {
+      fehler.textContent = `Bitte beantworte noch: „${offen.f.text}“`;
+      offen.box.scrollIntoView({ block: "center" });
+      offen.box.querySelector("input,textarea").focus({ preventScroll: true });
+      return;
+    }
+    fehler.textContent = "";
+    knopf.disabled = true;
+    try {
+      const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ aktion: "antworten", id, antworten }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.fehler || "Das hat nicht geklappt. Bitte versuch es gleich noch einmal.");
+      merken();
+      meldung("Danke dir!", "Deine Antworten sind anonym angekommen.");
+      scrollTo(0, 0);
+    } catch (x) {
+      fehler.textContent = x instanceof TypeError ? "Keine Verbindung. Deine Antworten stehen noch hier, bitte sende sie gleich noch einmal ab." : x.message;
+      knopf.disabled = false;
+    }
+  });
+  inhalt.replaceChildren(
+    el("h1", {}, u.titel),
+    u.einleitung ? el("p", { className: "intro" }, u.einleitung) : "",
+    el("p", { className: "anonym" }, "Diese Umfrage ist anonym. Wir speichern nur deine Antworten, ohne Namen, E-Mail-Adresse, IP-Adresse oder Uhrzeit. Ergebnisse sehen wir erst nach dem Ende und nur, wenn mindestens fünf Personen mitgemacht haben. Dein Browser merkt sich, dass du teilgenommen hast."),
+    form);
+}
+
+(async () => {
+  if (!id) return meldung("Keine Umfrage gewählt", "Bitte öffne den vollständigen Link oder scanne den QR-Code noch einmal.");
+  if (schonDabei()) return meldung("Du hast schon mitgemacht", "Von diesem Gerät wurde bereits eine Antwort abgeschickt. Danke dir!");
+  try {
+    const r = await fetch(API + "?id=" + encodeURIComponent(id));
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return meldung("Umfrage nicht verfügbar", d.fehler || "Bitte versuch es später noch einmal.");
+    if (d.status === "geschlossen") return meldung(d.titel, "Diese Umfrage ist beendet. Danke an alle, die mitgemacht haben!");
+    zeige(d);
+  } catch { meldung("Keine Verbindung", "Bitte prüfe dein Internet und lade die Seite neu."); }
+})();
+}
+</script>
+</body>
+</html>
