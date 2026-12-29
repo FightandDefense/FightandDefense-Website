@@ -58,6 +58,38 @@
           "ausgebucht": false
         }
       ]
+    },
+    {
+      "termine": [
+        {
+          "beginn": "2027-01-04T18:15",
+          "ausgebucht": false
+        },
+        {
+          "beginn": "2027-01-21T19:15",
+          "ausgebucht": false
+        },
+        {
+          "beginn": "2027-02-02T19:15",
+          "ausgebucht": false
+        },
+        {
+          "beginn": "2027-02-17T18:15",
+          "ausgebucht": false
+        },
+        {
+          "beginn": "2027-03-05T18:15",
+          "ausgebucht": false
+        },
+        {
+          "beginn": "2027-03-22T18:15",
+          "ausgebucht": false
+        }
+      ],
+      "titel": "Dein Monat bei uns! ",
+      "kategorie": "Sonstiges",
+      "text": "Du möchtest nicht lange auf einen Seminartermin warten, sondern direkt mitmachen? Dann steig in unser laufendes Training ein. Einen Monat lang besuchst du jeden Kurs in unserem Erwachsenentraining, so oft du willst.\n\nMontags Selfdefense, mittwochs BJJ, freitags Fitness? Stell dir deine Woche so zusammen, wie sie zu dir passt. Unsere Trainerinnen und Trainer holen dich da ab, wo du stehst, und in der Gruppe findest du schnell Anschluss.\n\nOb du ganz neu anfängst, nach einer Pause wieder einsteigst oder einfach mal alles ausprobieren willst: Du bist willkommen.\n\nNach einem Monat endet dein Training automatisch. Keine Vertragsbindung, keine Verlängerung, keine Kündigung.\n\nDie angegebenen Termine sind die Starttermine. \n\nMindestalter: 16 Jahre. Komm vorbei und trainier mit!",
+      "bild": "/images/uploads/seminar-kurs-in-kurs-1600x900.jpg"
     }
   ]
 }
