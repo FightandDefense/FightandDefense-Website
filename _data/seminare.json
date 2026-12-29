@@ -3,11 +3,11 @@
   "standardpreise": [
     {
       "bezeichnung": "Normalpreis",
-      "betrag": 59.9
+      "betrag": 64.9
     },
     {
       "bezeichnung": "Studenten, Azubis, Rentner",
-      "betrag": 54.9,
+      "betrag": 59.9,
       "nachweis_hinweis": "Studierenden-, Ausbildungs- oder Rentenausweis"
     },
     {
