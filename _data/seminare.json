@@ -96,6 +96,19 @@
           "bezeichnung": "Normalpreis"
         }
       ]
+    },
+    {
+      "termine": [
+        {
+          "beginn": "2027-03-06T10:00",
+          "ausgebucht": false
+        }
+      ],
+      "titel": "Seniorenkurs Ü50",
+      "kategorie": "Selbstverteidigung",
+      "text": "Aufmerksam unterwegs sein, klar auftreten und den eigenen Körper neu kennenlernen: Darum geht es in diesem Kurs, zusammen mit Leuten aus deiner Altersgruppe.\n\nIn vier Stunden bekommst du einen Einblick in die Selbstverteidigung. Wir üben, brenzlige Situationen früh zu erkennen, mit Stimme und Körpersprache Grenzen zu setzen, und probieren einfache Schutz- und Befreiungstechniken aus. Du gibst das Tempo vor. Wenn die Schulter zwickt oder das Knie nicht alles mitmacht, sag uns kurz Bescheid. Wir passen die Übungen an.\n\nIm Anschluss kannst du vier Wochen lang jeden Kurs in unserem Erwachsenentraining besuchen und ganz in Ruhe schauen, was dir guttut.\n\nGanz offen gesagt: Um sich im Ernstfall effektiv verteidigen zu können, reichen weder die vier Stunden noch die vier Wochen. Dafür muss man dranbleiben. Der Kurs ist dein Einstieg. Du nimmst erste Grundlagen mit, lernst nette Leute kennen und erlebst, wie viel Freude das Training macht. Und zum Anfangen ist es mit 50, 60 oder 70 nicht zu spät.\n\nDu musst weder sportlich sein noch Erfahrung mitbringen. Nach vier Wochen ist automatisch Schluss: keine Vertragsbindung, keine Verlängerung, keine Kündigung.\n\nMelde dich an und bring gern jemanden mit. Zu zweit fällt der erste Schritt oft leichter.",
+      "bild": "/images/uploads/seminar-seniorenkurs-ue50-1600x900.jpg",
+      "dauer_stunden": 0
     }
   ]
 }
