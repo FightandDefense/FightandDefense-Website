@@ -132,38 +132,48 @@ collections:
               - { label: "Zusatztext zu den Stornobedingungen (optional)", name: "storno_zusatz", widget: "text", required: false, hint: "Leer lassen für den Standardtext (Ersatzteilnehmer, Nachweis geringeren Schadens, Absage durch uns)." }
               - { label: "Text der Teilnahme-Bestätigung (optional)", name: "teilnahme_text", widget: "text", required: false, hint: "Checkbox im Formular. Leer lassen für den Standardtext (gesundheitlich in der Lage, Teilnahme auf eigene Verantwortung). Hier kannst du auch eine Altersvorgabe ergänzen." }
 
-          # ---------- TERMINE ----------
+          # ---------- SEMINARE & TERMINE ----------
           - label: "Seminare"
             name: "seminare"
             widget: "list"
             label_singular: "Seminar"
-            summary: "{{titel}} – {{datum}}"
+            summary: "{{titel}}"
+            hint: "Jedes Seminar nur einmal anlegen. Weitere Termine kommen unten im Seminar in die Liste 'Termine'."
             fields:
-              - { label: "Titel", name: "titel", widget: "string" }
+              - { label: "Titel", name: "titel", widget: "string", hint: "Ohne Datum, z.B. Basic-Seminar Selbstverteidigung" }
               - label: "Kategorie"
                 name: "kategorie"
                 widget: "select"
                 required: false
                 options: ["Selbstverteidigung", "Kampfsport", "Fitness", "Für Frauen", "Für Kinder & Jugendliche", "Firmen & Gruppen", "Sonstiges"]
-              - { label: "Datum & Uhrzeit (Anzeigetext)", name: "datum", widget: "string", hint: "So steht es auf der Webseite, z.B. 25. Oktober 2026, 11:00 – 15:00 Uhr" }
-              - { label: "Beginn (für Buchung & Stornofristen)", name: "beginn", widget: "datetime", format: "YYYY-MM-DDTHH:mm", date_format: "DD.MM.YYYY", time_format: "HH:mm", picker_utc: false, required: false, hint: "WICHTIG: Ohne Beginn ist der Termin nicht online buchbar. Daraus werden die Stornofristen berechnet. Vergangene Termine blendet die Webseite automatisch aus." }
-              - { label: "Ausgebucht", name: "ausgebucht", widget: "boolean", default: false, required: false, hint: "Wenn aktiv, ist der Termin nicht mehr buchbar und zeigt 'ausgebucht'." }
               - { label: "Beschreibung", name: "text", widget: "text" }
               - { label: "Titelbild (optional)", name: "bild", widget: "image", required: false }
               - { label: "Bilderserie (optional)", name: "galerie", widget: "list", required: false, field: { label: "Bild", name: "bild", widget: "image" }, hint: "Mehrere Fotos, werden als Galerie unter dem Text angezeigt" }
-              - label: "Eigene Preise für diesen Termin (optional)"
+              - { label: "Dauer in Stunden (optional)", name: "dauer_stunden", widget: "number", value_type: "float", min: 0, step: 0.5, required: false, hint: "z.B. 4. Daraus berechnet die Webseite bei jedem Termin die Endzeit." }
+              - label: "Termine"
+                name: "termine"
+                widget: "list"
+                label_singular: "Termin"
+                collapsed: false
+                summary: "{{beginn}} {{datum}}"
+                hint: "Für jeden weiteren Termin rechts auf das Plus klicken. Die Webseite sortiert nach Datum und blendet vergangene Termine automatisch aus."
+                fields:
+                  - { label: "Beginn", name: "beginn", widget: "datetime", format: "YYYY-MM-DDTHH:mm", date_format: "DD.MM.YYYY", time_format: "HH:mm", picker_utc: false, required: false, default: "", hint: "WICHTIG: Ohne Beginn ist der Termin nicht online buchbar. Daraus werden auch die Stornofristen berechnet." }
+                  - { label: "Eigener Anzeigetext (optional)", name: "datum", widget: "string", required: false, hint: "Normalerweise leer lassen, das Datum wird automatisch angezeigt. Nur für Sonderfälle, z.B. Einstieg jederzeit." }
+                  - { label: "Ausgebucht", name: "ausgebucht", widget: "boolean", default: false, required: false, hint: "Wenn aktiv, ist der Termin nicht mehr buchbar und zeigt 'ausgebucht'." }
+              - label: "Eigene Preise für dieses Seminar (optional)"
                 name: "preise"
                 widget: "list"
                 required: false
                 collapsed: true
                 label_singular: "Preis"
                 summary: "{{bezeichnung}} – {{betrag}} €"
-                hint: "Nur ausfüllen, wenn dieser Termin andere Preise hat als die Standard-Preise. Sonst leer lassen."
+                hint: "Nur ausfüllen, wenn dieses Seminar andere Preise hat als die Standard-Preise. Gilt für alle Termine des Seminars."
                 fields:
                   - { label: "Bezeichnung", name: "bezeichnung", widget: "string" }
                   - { label: "Preis in € (inkl. MwSt.)", name: "betrag", widget: "number", value_type: "float", min: 0, step: 0.5 }
                   - { label: "Nachweis erforderlich? (optional)", name: "nachweis_hinweis", widget: "string", required: false }
-              - { label: "Alter Anmelde-Link (optional, nur noch als Ersatz)", name: "link", widget: "string", required: false, hint: "Wird nur verwendet, wenn der Termin nicht online buchbar ist (z.B. kein Beginn oder keine Preise gepflegt)." }
+              - { label: "Alter Anmelde-Link (optional, nur noch als Ersatz)", name: "link", widget: "string", required: false, hint: "Wird nur verwendet, wenn ein Termin nicht online buchbar ist (z.B. kein Beginn oder keine Preise gepflegt)." }
 
   # ============ STUNDENPLAN ============
   - name: "stundenplan"
