@@ -454,10 +454,9 @@
   }
 
   // ---------- SEMINARE (mit Online-Buchung) ----------
-  // Jeder Eintrag in seminare.json ist ein Termin. Einträge mit identischem
-  // Titel+Text werden zu einem Kurs mit mehreren Terminen zusammengefasst.
+  // Jeder Eintrag in seminare.json ist ein Seminar mit einer Liste "termine".
   // Online buchbar ist ein Termin, wenn "beginn" gepflegt ist und Preise
-  // vorhanden sind (eigene "preise" am Termin, sonst "standardpreise").
+  // vorhanden sind (eigene "preise" am Seminar, sonst "standardpreise").
   // Alle Einstellungen (Bankdaten, Stornofristen, Webhook ...) stehen im
   // CMS unter Seminare > "Buchung & Zahlung".
 
@@ -1348,15 +1347,33 @@
   }
 
   // ----- Kurse / Termine / Karten -----
+  // "2027-01-16T11:00" + 4 Stunden -> "16. Januar 2027, 11:00 – 15:00 Uhr"
+  function semDatumText(beginn, dauer) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(beginn || ""));
+    if (!m) return "";
+    var monate = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
+      "August", "September", "Oktober", "November", "Dezember"];
+    var text = (+m[3]) + ". " + monate[+m[2] - 1] + " " + m[1] + ", " + m[4] + ":" + m[5];
+    var std = semNum(dauer);
+    var ende = std ? +m[4] * 60 + +m[5] + Math.round(std * 60) : 0;
+    if (ende && ende <= 1440) {
+      text += " – " + ("0" + Math.floor(ende / 60)).slice(-2) + ":" + ("0" + (ende % 60)).slice(-2);
+    }
+    return text + " Uhr";
+  }
+
+  // Ein Seminar hat eine Beschreibung und beliebig viele Termine (Liste "termine").
+  // Alte Einträge ohne "termine" (Datum direkt am Seminar) funktionieren weiter;
+  // sie werden wie bisher bei gleichem Titel und Text zusammengefasst.
   function gruppiereSeminare(seminare) {
     var gruppen = [];
     var index = {};
     seminare.forEach(function (s) {
-      var key = (s.titel || "") + "|" + (s.text || "");
+      var key = (s.titel || "").trim() + "|" + (s.text || "").trim();
       if (index[key] === undefined) {
         index[key] = gruppen.length;
         gruppen.push({
-          titel: s.titel,
+          titel: (s.titel || "").trim(),
           kategorie: s.kategorie,
           text: s.text,
           bild: s.bild,
@@ -1364,12 +1381,24 @@
           termine: []
         });
       }
-      gruppen[index[key]].termine.push({
-        datum: (s.datum || "").trim(),
-        link: s.link,
-        beginn: s.beginn,
-        ausgebucht: s.ausgebucht === true,
-        preise: s.preise
+      var liste = Array.isArray(s.termine) ? s.termine : [s];
+      liste.forEach(function (t) {
+        if (!t) return;
+        gruppen[index[key]].termine.push({
+          datum: (t.datum || "").trim() || semDatumText(t.beginn, s.dauer_stunden),
+          link: t.link || s.link,
+          beginn: t.beginn,
+          ausgebucht: t.ausgebucht === true,
+          preise: (t.preise && t.preise.length) ? t.preise : s.preise
+        });
+      });
+    });
+    // Termine nach Datum sortieren, Termine ohne Beginn ans Ende
+    gruppen.forEach(function (g) {
+      g.termine.sort(function (x, y) {
+        var a = semParseBeginn(x.beginn), b = semParseBeginn(y.beginn);
+        if (!a || !b) return (a ? 0 : 1) - (b ? 0 : 1);
+        return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0;
       });
     });
     return gruppen;
